@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Commit-stage Helm lint + template smoke.
-# Canonical root: charts/<chart>/Chart.yaml (one segment).
-# Deprecated (migration): helmchart/<chart>/ and helm/<chart>/. Not supported: helmcharts/.
+# Fleet root: charts/<chart>/Chart.yaml (one segment). Not supported: helm/, helmchart/, helmcharts/.
 # No charts → success (Helm optional). Charts present → helm on PATH required.
 # Optional overlay: HELM_VALUES_FILE (path relative to repo root) — same -f semantics
-# as Feature-PR reusable input values_file (empty = bare chart).
+# as Feature-PR reusable input values_file. When unset, auto-uses ci/helm-ci-overrides.yaml
+# if that file exists (Infra CI-safe defaults); absent file → bare chart (#419).
 # Environment: host or Dev Container. Supported pin: versions.env HELM_VERSION (Dev Container image).
 
 set -euo pipefail
@@ -16,13 +16,13 @@ cd "${REPO_ROOT}"
 shopt -s nullglob
 
 charts=()
-for yaml in charts/*/Chart.yaml helmchart/*/Chart.yaml helm/*/Chart.yaml; do
+for yaml in charts/*/Chart.yaml; do
   [[ -f "${yaml}" ]] || continue
   charts+=("$(dirname "${yaml}")")
 done
 
 if [[ "${#charts[@]}" -eq 0 ]]; then
-  echo "helm lint: no charts/*/Chart.yaml (or deprecated helmchart/*/ / helm/*/ ) — skipping." >&2
+  echo "helm lint: no charts/*/Chart.yaml — skipping." >&2
   exit 0
 fi
 
@@ -37,6 +37,11 @@ if ! command -v helm >/dev/null 2>&1; then
   exit 1
 fi
 
+# Explicit HELM_VALUES_FILE wins; otherwise prefer Infra CI overlay when present (#419).
+if [[ -z "${HELM_VALUES_FILE+x}" ]] && [[ -f ci/helm-ci-overrides.yaml ]]; then
+  HELM_VALUES_FILE=ci/helm-ci-overrides.yaml
+fi
+
 values_args=()
 if [[ -n "${HELM_VALUES_FILE:-}" ]]; then
   if [[ ! -f "${HELM_VALUES_FILE}" ]]; then
@@ -44,6 +49,7 @@ if [[ -n "${HELM_VALUES_FILE:-}" ]]; then
     exit 1
   fi
   values_args=(-f "${HELM_VALUES_FILE}")
+  echo "helm lint: values overlay ${HELM_VALUES_FILE}" >&2
 fi
 
 echo "helm lint: using $(command -v helm) ($(helm version --short 2>/dev/null || echo unknown)) pin=${helm_pin:-unset}" >&2

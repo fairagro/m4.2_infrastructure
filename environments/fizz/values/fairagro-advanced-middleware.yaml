@@ -25,8 +25,6 @@ fairagro-advanced-middleware-api-chart:
     # Tokens: fairagro-advanced-middleware.enc.yaml →
     #   arc_store.git.token + consolidated_store.git.token
     arc_store:
-      git:
-        max_workers: 4
       git_repo:
         url: https://datahub.ipk-gatersleben.de
         group: FAIRagro-advanced-middleware-test
@@ -46,8 +44,6 @@ fairagro-advanced-middleware-api-chart:
           sradi: SRADI
           thunen_atlas: "Thunen Atlas"
     consolidated_store:
-      git:
-        max_workers: 4
       consolidated_git:
         repo_url: https://datahub.ipk-gatersleben.de/fairagro-advanced-middleware-basic-layout-test/middleware_repo.git
     celery: {}  # all further celery config is set via environment variables
@@ -67,8 +63,9 @@ fairagro-advanced-middleware-api-chart:
   api:
     image:
       repository: zalf/fairagro-advanced-middleware-api
-      tag: 14.1.0
+      tag: 15.0.0
     ingress:
+      # Dual-path with Gateway during trial (#134); disable after live client-TLS check.
       enabled: true
       mtlsEnabled: true
       mtlsVerifyDepth: 3
@@ -92,11 +89,27 @@ fairagro-advanced-middleware-api-chart:
         - secretName: server-tls
           hosts:
             - middleware-test.fairagro.net
+    httpRoute:
+      enabled: true
+      # Cluster ListenerSet CRD is gateway.networking.k8s.io/v1 (not x-k8s.io chart default).
+      # Match working routes (elise / argocd): stable group + sectionName https.
+      parentRefs:
+        - group: gateway.networking.k8s.io
+          kind: ListenerSet
+          name: fairagro-https
+          namespace: kube-gateway-api
+          sectionName: https
+      hostnames:
+        - middleware-test.fairagro.net
+      clientTls:
+        enabled: true
+        project: fairagro-m42
+        verifyDepth: 3
 
   celery:
     image:
       repository: zalf/fairagro-advanced-middleware-api
-      tag: 14.1.0
+      tag: 15.0.0
     worker:
       replicaCount: 2
       concurrency: 2

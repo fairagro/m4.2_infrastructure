@@ -67,7 +67,7 @@ if [ "$environment" = "local_dev" ]; then
     if ! command -v kind >/dev/null 2>&1; then
         fail "kind is not installed. Rebuild the Dev Container." || return
     fi
-    if ! kind get clusters 2>/dev/null | grep -qx "$cluster_name"; then
+    if ! grep -qx "$cluster_name" < <(kind get clusters 2>/dev/null); then
         fail "kind cluster '$cluster_name' not found. Run ./scripts/local-dev-up.sh first." || return
     fi
     kubeconfig=$(mktemp)

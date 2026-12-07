@@ -3,9 +3,9 @@
 ## Purpose
 
 Advanced-middleware environments that opt into Gateway API expose the API via HTTPRoute with optional client TLS
-(`SnippetsFilter`), using the shared umbrella’s Gateway-capable OCI chart pin. Elise is Gateway-sole; fizz dual-paths
-with Ingress until live check; draven stays Ingress-only until a later change. Synced from change
-`fizz-middleware-gateway-api` (replaces retired `elise-middleware-gateway`).
+(`SnippetsFilter`), using the shared umbrella’s Gateway-capable OCI chart pin. Elise and fizz are Gateway-sole; draven
+stays Ingress-only in this capability text until a later change (live dual-path / Ingress-off tracked separately).
+Synced from change `fizz-middleware-ingress-off` (prior Gateway enablement from `fizz-middleware-gateway-api`).
 
 ## Requirements
 
@@ -53,21 +53,21 @@ check.
 - **THEN** `api.httpRoute.enabled` is true for `middleware-dev.fairagro.net`, `api.httpRoute.clientTls.enabled` is true
   with project `fairagro-m42`, and `api.ingress.enabled` is false
 
-### Requirement: Fizz enables HTTPRoute with optional client TLS (dual-path)
+### Requirement: Fizz exposes Middleware API via Gateway as sole external entry
 
 The fizz overlay SHALL enable `api.httpRoute` for hostname `middleware-test.fairagro.net` with optional client TLS
-(`clientTls.enabled: true`, project `fairagro-m42`, parentRefs per the stable ListenerSet contract). During the trial,
-fizz SHALL keep Ingress enabled with mTLS (dual-path). After a successful live check (request with and without client
-cert; docs/health usable without client cert; platform CA full chain confirmed), fizz SHOULD disable the Ingress path so
-Gateway is the sole external entry and DNS points at the Gateway external load balancer.
+(`clientTls.enabled: true`, project `fairagro-m42`, parentRefs per the stable ListenerSet contract). Fizz SHALL keep
+`api.ingress.enabled: false` so Gateway is the sole external entry after DNS cutover to the Gateway load balancer.
+Host/tls Ingress fields MAY remain in values for rollback but SHALL NOT render while `enabled` is false.
 
-#### Scenario: Fizz values opt into Gateway
+#### Scenario: Fizz values opt into Gateway without Ingress
 
-- **WHEN** an operator inspects fizz advanced-middleware values after this change
-- **THEN** `api.httpRoute.enabled` is true for `middleware-test.fairagro.net` and `api.httpRoute.clientTls.enabled` is
-  true with project `fairagro-m42`
+- **WHEN** an operator inspects fizz advanced-middleware values
+- **THEN** `api.httpRoute.enabled` is true for `middleware-test.fairagro.net`, `api.httpRoute.clientTls.enabled` is true
+  with project `fairagro-m42`, and `api.ingress.enabled` is false
 
-#### Scenario: Dual-path until live check
+#### Scenario: Fizz template has no Ingress object
 
-- **WHEN** the Gateway trial has not yet completed live verification on fizz
-- **THEN** `api.ingress.enabled` remains true with mTLS so the existing Ingress path still works alongside HTTPRoute
+- **WHEN** an operator runs `helm template` for the fizz advanced-middleware umbrella with current values
+- **THEN** the render includes HTTPRoute and SnippetsFilter for the API and does not include an Ingress object for the
+  API

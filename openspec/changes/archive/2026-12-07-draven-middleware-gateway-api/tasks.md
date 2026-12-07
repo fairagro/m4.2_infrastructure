@@ -22,6 +22,6 @@
 
 ## 4. Post live-check + DNS (same change when ready)
 
-- [ ] 4.1 Set draven `api.ingress.enabled: false` after successful live check and DNS cutover (host/tls kept for
+- [x] 4.1 Set draven `api.ingress.enabled: false` after successful live check and DNS cutover (host/tls kept for
       rollback)
-- [ ] 4.2 Re-`helm template` draven: no Ingress object; HTTPRoute + SnippetsFilter remain
+- [x] 4.2 Re-`helm template` draven: no Ingress object; HTTPRoute + SnippetsFilter remain

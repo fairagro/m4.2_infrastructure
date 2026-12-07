@@ -1,24 +1,23 @@
 ## ADDED Requirements
 
-### Requirement: Draven enables HTTPRoute with optional client TLS (dual-path)
+### Requirement: Draven exposes Middleware API via Gateway as sole external entry
 
 The draven overlay SHALL enable `api.httpRoute` for hostname `middleware.fairagro.net` with optional client TLS
-(`clientTls.enabled: true`, project `fairagro-m42`, parentRefs per the stable ListenerSet contract). During the trial,
-draven SHALL keep Ingress enabled with mTLS (dual-path). After a successful live check (request with and without client
-cert; docs/health or `/v3/liveness` usable without client cert; platform CA full chain and ListenerSet confirmed) and
-when DNS can point at the Gateway external load balancer, draven SHOULD disable the Ingress path so Gateway is the sole
-external entry.
+(`clientTls.enabled: true`, project `fairagro-m42`, parentRefs per the stable ListenerSet contract). Draven SHALL keep
+`api.ingress.enabled: false` so Gateway is the sole external entry after DNS cutover to the Gateway load balancer.
+Host/tls Ingress fields MAY remain in values for rollback but SHALL NOT render while `enabled` is false.
 
-#### Scenario: Draven values opt into Gateway
+#### Scenario: Draven values opt into Gateway without Ingress
 
-- **WHEN** an operator inspects draven advanced-middleware values after this change
-- **THEN** `api.httpRoute.enabled` is true for `middleware.fairagro.net` and `api.httpRoute.clientTls.enabled` is true
-  with project `fairagro-m42`
+- **WHEN** an operator inspects draven advanced-middleware values
+- **THEN** `api.httpRoute.enabled` is true for `middleware.fairagro.net`, `api.httpRoute.clientTls.enabled` is true with
+  project `fairagro-m42`, and `api.ingress.enabled` is false
 
-#### Scenario: Dual-path until live check and DNS readiness
+#### Scenario: Draven template has no Ingress object
 
-- **WHEN** the Gateway trial has not yet completed live verification on draven or DNS still targets the Ingress LB
-- **THEN** `api.ingress.enabled` remains true with mTLS so the existing Ingress path still works alongside HTTPRoute
+- **WHEN** an operator runs `helm template` for the draven advanced-middleware umbrella with current values
+- **THEN** the render includes HTTPRoute and SnippetsFilter for the API and does not include an Ingress object for the
+  API
 
 ## MODIFIED Requirements
 

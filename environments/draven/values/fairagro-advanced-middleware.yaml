@@ -66,8 +66,9 @@ fairagro-advanced-middleware-api-chart:
       repository: zalf/fairagro-advanced-middleware-api
       tag: 14.1.0
     ingress:
-      # Dual-path with Gateway during trial (#136); disable after live client-TLS check and DNS cutover.
-      enabled: true
+      # Live client-TLS check + DNS cutover done (#151); Gateway HTTPRoute is sole external entry.
+      # Host/tls block kept for easy rollback — not rendered while enabled: false.
+      enabled: false
       mtlsEnabled: true
       mtlsVerifyDepth: 3
       className: nginx-external

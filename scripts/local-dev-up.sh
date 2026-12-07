@@ -20,7 +20,7 @@ if ! docker info >/dev/null 2>&1; then
   exit 1
 fi
 
-if kind get clusters 2>/dev/null | grep -qx "$cluster_name"; then
+if grep -qx "$cluster_name" < <(kind get clusters 2>/dev/null); then
   echo "kind cluster '$cluster_name' already exists."
 else
   echo "Creating kind cluster '$cluster_name' ..."
@@ -51,7 +51,7 @@ kubectl -n ingress-nginx rollout status deployment/ingress-nginx-controller --ti
 
 # Zalando Postgres Operator (required by fairagro-advanced-middleware-sql-to-arc)
 if kubectl get crd postgresqls.acid.zalan.do >/dev/null 2>&1 \
-  && kubectl get deploy -A -l app.kubernetes.io/name=postgres-operator -o name 2>/dev/null | grep -q .; then
+  && grep -q . < <(kubectl get deploy -A -l app.kubernetes.io/name=postgres-operator -o name 2>/dev/null); then
   echo "postgres-operator already present."
 else
   echo "Installing Zalando postgres-operator (Helm) ..."

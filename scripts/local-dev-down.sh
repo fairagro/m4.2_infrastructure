@@ -9,7 +9,7 @@ if ! command -v kind >/dev/null 2>&1; then
   exit 1
 fi
 
-if ! kind get clusters 2>/dev/null | grep -qx "$cluster_name"; then
+if ! grep -qx "$cluster_name" < <(kind get clusters 2>/dev/null); then
   echo "kind cluster '$cluster_name' does not exist."
   exit 0
 fi

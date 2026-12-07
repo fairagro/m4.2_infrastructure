@@ -39,12 +39,12 @@ is_prerelease_tag() {
   esac
 
   # Explicit RC / pre / alpha / beta markers (case-insensitive).
-  if echo "$tag" | grep -qiE '(-rc|[[:punct:]]rc[[:punct:]]|^rc\.|-pre|-alpha|-beta)'; then
+  if grep -qiE '(-rc|[[:punct:]]rc[[:punct:]]|^rc\.|-pre|-alpha|-beta)' <<< "$tag"; then
     return 0
   fi
 
   # SemVer with pre-release suffix: MAJOR.MINOR.PATCH-PRERELEASE...
-  if echo "$tag" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+-.+'; then
+  if grep -qE '^[0-9]+\.[0-9]+\.[0-9]+-.+' <<< "$tag"; then
     return 0
   fi
 

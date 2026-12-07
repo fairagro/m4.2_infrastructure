@@ -8,10 +8,11 @@ the same dual-path cutover while DNS may still lag on the Ingress LB.
 
 - Enable draven `api.httpRoute` + `clientTls` (project `fairagro-m42`) with corrected `parentRefs`
   (`gateway.networking.k8s.io`, ListenerSet `fairagro-https`, `sectionName: https`)
-- Keep draven Ingress mTLS dual-path until live check (and until DNS can move to Gateway); then Ingress-off
+- After live check + DNS cutover (#151): set draven `api.ingress.enabled: false` (host/tls kept for rollback) so Gateway
+  is sole external entry
 - Confirm umbrella already pins chart `≥ 3.0.0` (no RC / no bump unless missing)
-- Update `middleware-gateway` so draven is dual-path opt-in instead of “Ingress-only by values”
-- Document operator live check (with/without client cert via Gateway `--resolve`; CA full chain; ListenerSet on draven)
+- Update `middleware-gateway` so draven is Gateway-sole (replace stale Ingress-only / dual-path wording)
+- Operator live check documented earlier; DNS to Gateway LB confirmed before Ingress-off
 
 ## Capabilities
 

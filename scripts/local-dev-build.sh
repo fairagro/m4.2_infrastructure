@@ -26,7 +26,7 @@ for dir in "$api_dir" "$harvester_dir" "$sql_dir"; do
   fi
 done
 
-if ! kind get clusters 2>/dev/null | grep -qx "$cluster_name"; then
+if ! grep -qx "$cluster_name" < <(kind get clusters 2>/dev/null); then
   fail "kind cluster '$cluster_name' not found. Run ./scripts/local-dev-up.sh first."
 fi
 

@@ -16,7 +16,7 @@ sql_ns="fairagro-advanced-middleware-sql-to-arc"
 
 fail() { echo "ERROR: $*" >&2; exit 1; }
 
-if ! kind get clusters 2>/dev/null | grep -qx "$cluster_name"; then
+if ! grep -qx "$cluster_name" < <(kind get clusters 2>/dev/null); then
   fail "kind cluster '$cluster_name' not found. Run ./scripts/local-dev-up.sh first."
 fi
 

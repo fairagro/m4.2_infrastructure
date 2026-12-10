@@ -2,7 +2,7 @@ fairagro-advanced-middleware-harvester-chart:
   # CronJob schedule (TZ controlled by timeZone).
   schedule: "0 2 * * *"
   image:
-    tag: 5.0.0
+    tag: 5.1.0
   resources:
     requests:
       cpu: 100m
@@ -33,10 +33,20 @@ fairagro-advanced-middleware-harvester-chart:
       enabled: true
     edal:
       enabled: true
+      mapper:
+        schema_org_general:
+          # Organisation from structured streetAddress when the person has no
+          # affiliation (harvester #570, needs >= 5.1.0).
+          affiliation_from_street_address: true
     dwd:
       enabled: true
     sradi:
       enabled: true
+      generic:
+        protocol:
+          dcat_ap:
+            # Also drop "Transportpfad"-tagged records from the dataset group.
+            entry_url: https://agrihub.gis.lrg.tum.de/catalog.jsonld?fq=groups:dataset+-tags:Transportpfad
     plabipd:
       enabled: true
     phenorob:

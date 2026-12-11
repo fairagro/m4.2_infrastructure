@@ -104,23 +104,25 @@ fairagro-advanced-middleware-harvester-chart:
         placeholders:
           unrendered_templates: true
         schema_org_general: {}
-    # Disabled by default: /receive/ scraping hits OpenAgrar PoW gate
-    # (harvester #271, basic#257). Re-enable with mycore_rest + mods_xml
-    # (harvester #523). robots.txt Disallow:/servlets/ blocks Solr; M2M
-    # harvest needs respect_robots_txt: false.
+    # MyCoRe REST (api/v2/objects) + MODS, as the OpenAgrar operators asked in
+    # basic_middleware#257: /receive/ scraping hits their PoW gate (harvester
+    # #271). One request at a time with a rate limit. robots.txt still
+    # disallows /api/, so respect_robots_txt: false (harvester #464).
+    # Only ONE environment may harvest OpenAgrar at a time (operators' request).
     openagrar:
       enabled: false
       generic:
         protocol:
           http:
             respect_robots_txt: false
-          mycore_solr:
-            entry_url: https://www.openagrar.de/servlets/solr/select?core=main&q=category.top%3A%22mir_genres%3Aresearch_data%22+AND+objectType%3Amods+AND+category.top%3A%22state%3Apublished%22&fl=id
-            page_size: 1000
+            max_connections: 1
+            max_requests_per_second: 1.0
+          mycore_rest:
+            entry_url: https://www.openagrar.de/api/v2/objects?category=mir_genres:research_data&category=state:published
       parser:
-        html_jsonld: {}
+        mods_xml: {}
       mapper:
-        schema_org_general: {}
+        mods_general: {}
     phenorob:
       enabled: false
       oai_pmh:

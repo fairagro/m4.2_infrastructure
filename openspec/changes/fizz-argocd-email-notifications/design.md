@@ -14,7 +14,8 @@ exists and create rights are available — not MVP.
 
 **Apps:** wrapper Application `fairagro-m42-applications` (checked-in under `environments/fizz/argocd/`); children
 rendered by `charts/fairagro-m42-applications` (`basic-middleware`, `fairagro-advanced-middleware`, harvester,
-sql-to-arc). Issue #43 default: subscribe **both** so a degraded child is visible even if the wrapper stays Healthy.
+sql-to-arc). MVP subscribes **children only** so recipients stay in one values list (no duplicate on the static wrapper
+manifest). Wrapper-only sync failures without child impact are accepted as out of scope.
 
 ## Goals / Non-Goals
 
@@ -22,7 +23,7 @@ sql-to-arc). Issue #43 default: subscribe **both** so a degraded child is visibl
 
 - Fizz-only GitOps wiring for email notifications (CM/secret + annotations)
 - All three misc triggers above; configurable recipient list / off-switch in values
-- Short ops doc: Hetzner mailbox, SOPS SMTP secret, re-apply wrapper, how to test, how to edit recipients
+- Short ops doc: Hetzner mailbox, SOPS SMTP secret, children-only subscribe, how to test, how to edit recipients
 
 **Non-Goals:**
 
@@ -42,12 +43,11 @@ sql-to-arc). Issue #43 default: subscribe **both** so a degraded child is visibl
    children; Argo syncs them with the wrapper. Secret values from SOPS `*.enc.yaml` valueFile already used by children.
    _Alternative:_ raw manifests only under `environments/fizz/argocd/` (rejected — secrets harder + dual apply paths).
 
-3. **Wrapper annotations in `environments/fizz/argocd/fairagro-m42-applications.yaml`** — Wrapper is not a Helm child;
-   operators re-apply when that file changes (existing Path-A rule). Children get annotations from chart templates via
-   values.
+3. **No subscribe annotations on the Path-A wrapper** — Avoids duplicating institutional recipients on the static
+   manifest. Wrapper still loads the SOPS valueFile for CM/Secret rendering. Re-apply only when the wrapper manifest /
+   valueFiles change.
 
-4. **Subscribe wrapper + all enabled children** — Matches #43 default; values can disable notifications entirely or
-   change the recipient list.
+4. **Subscribe all enabled children only** — Values can disable notifications entirely or change the recipient list.
 
 5. **Email via Hetzner technical mailbox + values-managed institutional recipients** —
    - SMTP: `host: www623.your-server.de`, `port: 587`, `from` / `username: deployment-notifications@fairagro.net`,
@@ -68,7 +68,7 @@ sql-to-arc). Issue #43 default: subscribe **both** so a degraded child is visibl
 - **[Risk] Recipient churn needs Git PR** → Accepted for MVP; document; DFN list later
 - **[Risk] `on-sync-succeeded` noise** → Mitigation: MVP keeps all three per earlier lock-in; tune later via values
 - **[Risk] Self-heal overwrites manual CM edits** → Mitigation: only Git-owned config
-- **[Trade-off] Wrapper re-apply required** for wrapper annotations — same as any Path-A wrapper change
+- **[Trade-off] Children-only** — wrapper-only sync failures without child impact stay silent until noticed otherwise
 
 ## Migration Plan
 

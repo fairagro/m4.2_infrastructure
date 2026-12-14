@@ -11,8 +11,9 @@ unsuitable). DFN Listserv is a later option (no create rights yet).
 
 - Add project `argocd-notifications-cm` + `argocd-notifications-secret` for namespace `fairagro-m42-applications` on
   fizz (email/SMTP service; credentials via SOPS)
-- Subscribe **wrapper + children** to `on-sync-failed`, `on-health-degraded`, and `on-sync-succeeded` via
-  `notifications.argoproj.io/subscribe.*.email` annotations (recipient list from values)
+- Subscribe **children only** (not the Path-A wrapper) to `on-sync-failed`, `on-health-degraded`, and
+  `on-sync-succeeded` via `notifications.argoproj.io/subscribe.*.email` annotations (recipient list from values — single
+  source, no wrapper duplicate)
 - Make recipients / enablement configurable from fizz values (no misc change)
 - Document Hetzner SMTP mailbox prerequisite and how to toggle subscriptions / edit recipients
 - **Out of this MVP:** elise/draven overlays, Slack/Rocket.Chat, DFN Listserv fan-out, AppProject-level subscriptions

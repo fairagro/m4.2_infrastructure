@@ -1,0 +1,17 @@
+{{- if .Values.notifications.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-notifications-cm
+  namespace: fairagro-m42-applications
+  labels:
+    app.kubernetes.io/part-of: fairagro-m42-applications
+    app.kubernetes.io/component: argocd-notifications
+data:
+  service.email: |
+    host: {{ .Values.notifications.smtp.host | quote }}
+    port: {{ .Values.notifications.smtp.port }}
+    from: {{ .Values.notifications.smtp.from | quote }}
+    username: $email-username
+    password: $email-password
+{{- end }}

@@ -33,3 +33,8 @@ fairagro-advanced-middleware-harvester-chart:
     # aligned with fizz/draven.
     edal:
       enabled: true
+      mapper:
+        schema_org_general:
+          # elise pins harvester 4.0.0, which rejects this key (#570, needs >= 5.1.0).
+          # null removes the chart default; drop it when elise moves to >= 5.1.0.
+          affiliation_from_street_address: null

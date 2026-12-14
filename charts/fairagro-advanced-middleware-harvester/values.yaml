@@ -103,7 +103,10 @@ fairagro-advanced-middleware-harvester-chart:
         # (#413/#437).
         placeholders:
           unrendered_templates: true
-        schema_org_general: {}
+        schema_org_general:
+          # Organisation from structured streetAddress when the person has no
+          # affiliation (harvester #570, needs >= 5.1.0: 5.0.0 rejects the key).
+          affiliation_from_street_address: true
     # Disabled by default: /receive/ scraping hits OpenAgrar PoW gate
     # (harvester #271, basic#257). Re-enable with mycore_rest + mods_xml
     # (harvester #523). robots.txt Disallow:/servlets/ blocks Solr; M2M
@@ -168,7 +171,8 @@ fairagro-advanced-middleware-harvester-chart:
             # Only the CKAN "dataset" group: SRADI types methods, software,
             # services, devices and projects as dcat:Dataset too
             # (harvester #443 / #500, infra#35).
-            entry_url: https://agrihub.gis.lrg.tum.de/catalog.jsonld?fq=groups:dataset
+            # Also drop "Transportpfad"-tagged records from the dataset group.
+            entry_url: https://agrihub.gis.lrg.tum.de/catalog.jsonld?fq=groups:dataset+-tags:Transportpfad
       parser:
         # dcat_ap yields expanded JSON-LD; pin silences config-load warning.
         jsonld:

@@ -41,3 +41,6 @@ fairagro-advanced-middleware-harvester-chart:
       enabled: true
     phenorob:
       enabled: true
+    # Single OpenAgrar harvester (operators' request, basic_middleware#257).
+    openagrar:
+      enabled: true

@@ -63,7 +63,7 @@ fairagro-advanced-middleware-api-chart:
   api:
     image:
       repository: zalf/fairagro-advanced-middleware-api
-      tag: 15.0.0
+      tag: 15.1.0
     ingress:
       # Live client-TLS check + DNS cutover done (#138); Gateway HTTPRoute is sole external entry.
       # Host/tls block kept for easy rollback — not rendered while enabled: false.
@@ -110,7 +110,7 @@ fairagro-advanced-middleware-api-chart:
   celery:
     image:
       repository: zalf/fairagro-advanced-middleware-api
-      tag: 15.0.0
+      tag: 15.1.0
     worker:
       replicaCount: 2
       concurrency: 2

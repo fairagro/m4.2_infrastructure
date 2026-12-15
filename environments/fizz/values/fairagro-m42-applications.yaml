@@ -8,6 +8,7 @@ advanced_middleware_sql_to_arc_revision: main
 # Argo CD Notifications (#43): Hetzner SMTP email + Rocket.Chat (children-only).
 notifications:
   enabled: true
+  argocdUrl: https://argocd.fizz.dataservice.zalf.de
   email:
     enabled: true
     recipients:

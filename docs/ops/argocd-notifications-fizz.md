@@ -8,7 +8,8 @@ misc PR#652).
 
 When `notifications.enabled` is true, the project namespace `fairagro-m42-applications` owns:
 
-- ConfigMap `argocd-notifications-cm` — `service.email` and/or `service.rocketchat` per channel toggles
+- ConfigMap `argocd-notifications-cm` — `service.email` / `service.rocketchat`, **plus** project-local `trigger.*` /
+  `template.*` / `context` (needed for self-service send path on fizz)
 - Secret `argocd-notifications-secret` — credentials for the enabled channel(s)
 - Subscribe annotations on **child** Applications only (not the Path-A wrapper) for:
   - `on-sync-failed`
@@ -17,6 +18,14 @@ When `notifications.enabled` is true, the project namespace `fairagro-m42-applic
 
 At least one of `notifications.email.enabled` / `notifications.rocketchat.enabled` must be true. Recipients and channel
 live in fizz applications values. Wrapper-only sync failures without child impact are out of scope for MVP.
+
+### Why triggers live in the project CM
+
+On fizz, self-service is on, but the controller does **not** merge cluster `trigger.*` with project `service.*` for
+send. Logs showed triggers firing under namespace `argocd` (“notification service 'email' is not supported”) while the
+project CM lacked triggers (“trigger is not configured”). Workaround: ship the same catalog triggers/templates in the
+project CM next to services (see `charts/fairagro-m42-applications/files/notifications/`). Platform docs / misc should
+document this until a true merge exists.
 
 ## Email: sender vs recipients
 
@@ -46,7 +55,7 @@ DFN Listserv (`*@listserv.dfn.de`) as a single fan-out address is a later option
 sops environments/fizz/values/fairagro-m42-applications.enc.yaml
 ```
 
-Replace any `REPLACE_ME` placeholder before relying on live alerts.
+Passwords must be real (not empty / `REPLACE_ME`) or helm render fails when the channel is enabled.
 
 ## Rocket.Chat
 
@@ -70,6 +79,7 @@ Unauthorized after correct credentials, email still works; Incoming Webhook woul
 ## Enable / disable / change recipients or channel
 
 - Master toggle: `notifications.enabled` in `environments/fizz/values/fairagro-m42-applications.yaml`
+- Argo UI base URL: `notifications.argocdUrl` (required when enabled)
 - Email: `notifications.email.enabled` / `recipients` (same file)
 - Rocket.Chat: `notifications.rocketchat.enabled` / `channel` (same file)
 - Chart defaults (SMTP under `notifications.email.smtp`, RC `serverUrl`) under
@@ -80,12 +90,13 @@ wrapper only when its manifest or valueFiles change (e.g. first enable of the SO
 
 ## Post-rollout checklist
 
-1. SOPS SMTP password and Rocket.Chat username/password are real (not `REPLACE_ME`). Keep
-   `notifications.rocketchat.enabled: false` until RC credentials are set — otherwise helm fails at render.
+1. SOPS SMTP password and Rocket.Chat username/password are real (not `REPLACE_ME`).
 2. **Re-apply** the Path-A wrapper so live `valueFiles` include `fairagro-m42-applications.enc.yaml` (Git merge alone
-   does not update the Application CR). Without that file, `email.enabled: true` fails with
-   `notifications.email.smtp.password is required` (plaintext values only).
-3. Children synced; CM/Secret present; child Applications carry email (+ RC when enabled) subscribe annotations.
-4. Optional: from a fizz workload, confirm egress to `www623.your-server.de:587` and `all-chat.nfdi.de:443`.
-5. Trigger a controlled child sync failure or use Argo Notifications test tooling; confirm mail and a RC channel post.
-6. If too noisy, drop `on-sync-succeeded` from the chart helper in a follow-up change.
+   does not update the Application CR).
+3. Children synced; CM has `service.*` **and** `trigger.*` / `template.*`; child Applications carry subscribe
+   annotations.
+4. Optional: confirm egress from the notifications controller to `www623.your-server.de:587` and `all-chat.nfdi.de:443`.
+5. Force a **new** child sync (new revision / Sync in UI); confirm mail and RC. Look for
+   `notified.notifications.argoproj.io/…` on the Application and controller logs **in the project namespace** config
+   path.
+6. If too noisy, drop `on-sync-succeeded` subscribe annotations from the chart helper in a follow-up change.

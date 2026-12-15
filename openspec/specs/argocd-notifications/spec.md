@@ -17,8 +17,10 @@ SHALL be true. When email is enabled, the ConfigMap SHALL configure Argo CD Noti
 (`service.email`) via SMTP using credentials from the Secret; default SMTP endpoint SHALL be Hetzner submission for the
 technical mailbox `deployment-notifications@fairagro.net` (`www623.your-server.de`, port `587` unless values override).
 SMTP credentials and nested email values (`notifications.email.smtp`, `notifications.email.recipients`) SHALL be
-supplied via Git values / SOPS (password not plaintext). When notifications are disabled in fizz values, those objects
-SHALL NOT be required to exist.
+supplied via Git values / SOPS (password not plaintext). Because fizz self-service does not merge cluster triggers with
+project services for send, the project ConfigMap SHALL also include `context` (with `notifications.argocdUrl`) and the
+catalog `trigger.*` / `template.*` for `on-sync-failed`, `on-health-degraded`, and `on-sync-succeeded`. When
+notifications are disabled in fizz values, those objects SHALL NOT be required to exist.
 
 #### Scenario: Enabled fizz overlay renders notifications CM and Secret names
 
@@ -26,6 +28,13 @@ SHALL NOT be required to exist.
   syncs the fizz applications umbrella
 - **THEN** the desired state includes ConfigMap `argocd-notifications-cm` and Secret `argocd-notifications-secret` in
   `fairagro-m42-applications` with service definitions for each enabled channel
+
+#### Scenario: Project CM includes triggers and templates for self-service send
+
+- **WHEN** notifications are enabled and an operator inspects the rendered `argocd-notifications-cm`
+- **THEN** the ConfigMap data includes `context`, `trigger.on-sync-failed`, `trigger.on-health-degraded`,
+  `trigger.on-sync-succeeded`, and matching `template.app-sync-failed` / `template.app-health-degraded` /
+  `template.app-sync-succeeded` keys alongside the enabled `service.*` entries
 
 ### Requirement: Fizz children subscribe to standard sync and health triggers via email
 

@@ -1,4 +1,9 @@
 {{- if .Values.notifications.enabled }}
+{{- $email := .Values.notifications.email.enabled | default false }}
+{{- $rc := .Values.notifications.rocketchat.enabled | default false }}
+{{- if and (not $email) (not $rc) }}
+{{- fail "notifications.enabled requires notifications.email.enabled and/or notifications.rocketchat.enabled" }}
+{{- end }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -8,10 +13,18 @@ metadata:
     app.kubernetes.io/part-of: fairagro-m42-applications
     app.kubernetes.io/component: argocd-notifications
 data:
+  {{- if $email }}
   service.email: |
-    host: {{ .Values.notifications.smtp.host | quote }}
-    port: {{ .Values.notifications.smtp.port }}
-    from: {{ .Values.notifications.smtp.from | quote }}
+    host: {{ .Values.notifications.email.smtp.host | quote }}
+    port: {{ .Values.notifications.email.smtp.port }}
+    from: {{ .Values.notifications.email.smtp.from | quote }}
     username: $email-username
     password: $email-password
+  {{- end }}
+  {{- if $rc }}
+  service.rocketchat: |
+    email: $rocketchat-email
+    password: $rocketchat-password
+    serverUrl: {{ .Values.notifications.rocketchat.serverUrl | quote }}
+  {{- end }}
 {{- end }}

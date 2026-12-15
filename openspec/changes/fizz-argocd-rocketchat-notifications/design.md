@@ -23,19 +23,18 @@ delivery; a Rocket.Chat account for `https://all-chat.nfdi.de` is now available.
 
 ## Decisions
 
-1. **Additive RC under existing `notifications` block** — Keep `notifications.enabled` + email SMTP/recipients as today.
-   Add `notifications.rocketchat.enabled`, `serverUrl` (default `https://all-chat.nfdi.de`), `channel`
-   (`#fairagro-middleware-deployments` on fizz), and SOPS `email`/`password` keys for the RC account. _Alternative:_
-   separate top-level `rocketchat` values (rejected — one CM/Secret owner).
+1. **Symmetric channel toggles under `notifications`** — Master `notifications.enabled` owns CM/Secret. Independent
+   `notifications.email.enabled` and `notifications.rocketchat.enabled` select channels (at least one required). Email
+   uses nested `recipients` + `smtp`; RC uses `serverUrl` (default `https://all-chat.nfdi.de`), `channel`
+   (`#fairagro-middleware-deployments` on fizz), and SOPS username/password. _Alternative:_ separate top-level
+   `rocketchat` values (rejected — one CM/Secret owner).
 
-2. **Both services in the same CM/Secret when RC enabled** — Render `service.email` as today whenever notifications
-   master is on; additionally render `service.rocketchat` when `rocketchat.enabled`. Secret gains `rocketchat-email` /
-   `rocketchat-password` alongside SMTP keys. _Alternative:_ split Secrets (rejected — misc expects one
-   `argocd-notifications-secret`).
+2. **Same CM/Secret, gated services** — Render `service.email` / SMTP secret keys only when `email.enabled`; render
+   `service.rocketchat` / RC keys only when `rocketchat.enabled`. _Alternative:_ split Secrets (rejected — misc expects
+   one `argocd-notifications-secret`).
 
-3. **Children-only RC annotations** — Helper adds
-   `notifications.argoproj.io/subscribe.on-*.rocketchat: '#fairagro-middleware-deployments'` when RC enabled, in
-   addition to existing email annotations. No wrapper annotations (same MVP as email).
+3. **Children-only annotations per enabled channel** — Helper adds email and/or rocketchat subscribe annotations for the
+   three triggers when the matching channel toggle is on. No wrapper annotations.
 
 4. **Native rocketchat service, not webhook** — Matches misc templates bound to service name `rocketchat`. Locked auth
    is username/password. Webhook deferred if server version breaks login.

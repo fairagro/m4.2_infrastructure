@@ -5,9 +5,14 @@ advanced_middleware_revision: main
 advanced_middleware_harvester_revision: main
 advanced_middleware_sql_to_arc_revision: main
 
-# Argo CD Notifications MVP (#43): Hetzner technical SMTP sender + institutional recipients.
+# Argo CD Notifications (#43): Hetzner SMTP email + Rocket.Chat (children-only).
 notifications:
   enabled: true
-  recipients:
-    - carsten.scharfenberg@zalf.de
-    - brizuela@ipk-gatersleben.de
+  email:
+    enabled: true
+    recipients:
+      - carsten.scharfenberg@zalf.de
+      - brizuela@ipk-gatersleben.de
+  rocketchat:
+    enabled: true
+    channel: "#fairagro-middleware-deployments"

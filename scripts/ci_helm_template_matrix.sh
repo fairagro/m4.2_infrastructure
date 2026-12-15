@@ -38,6 +38,7 @@ for env in "${ENVS[@]}"; do
     echo "==> helm template: m42-applications/$env (no kubeconform; Argo Application CRDs)"
     helm template "ci-apps-$env" "$ROOT/charts/fairagro-m42-applications" \
       -f "$apps_values" \
+      -f "$OVERRIDES" \
       >/dev/null
   fi
 

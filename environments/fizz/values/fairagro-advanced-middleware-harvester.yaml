@@ -2,7 +2,8 @@ fairagro-advanced-middleware-harvester-chart:
   # CronJob schedule (TZ controlled by timeZone).
   schedule: "0 2 * * *"
   image:
-    tag: 5.2.0
+    # TEMP intentional bad tag to test Argo on-sync-failed / health notifications (#43).
+    tag: 999.0.0-does-not-exist
   resources:
     requests:
       cpu: 100m

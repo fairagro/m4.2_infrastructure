@@ -10,3 +10,28 @@ advanced_middleware_sql_to_arc_revision: ~
 # the string in each *_revision key. Null/empty *_revision still disables that app.
 lock_children_to_revision: ~
 cluster_name: ~
+
+# Project-namespace Argo CD Notifications (self-service CM/Secret + subscribe annotations).
+# Off by default; enable per env (fizz MVP). Secrets from sibling *.enc.yaml valueFile.
+# Master notifications.enabled owns CM/Secret; email.enabled / rocketchat.enabled select channels.
+notifications:
+  enabled: false
+  email:
+    enabled: false
+    # Institutional To-addresses (not the Hetzner technical mailbox).
+    recipients: []
+    smtp:
+      host: www623.your-server.de
+      port: 587
+      from: deployment-notifications@fairagro.net
+      username: deployment-notifications@fairagro.net
+      # Set via environments/<env>/values/fairagro-m42-applications.enc.yaml (SOPS).
+      password: ""
+  rocketchat:
+    enabled: false
+    serverUrl: https://all-chat.nfdi.de
+    # Channel must include leading # (Argo treats bare names as room IDs).
+    channel: ""
+    # Set via environments/<env>/values/fairagro-m42-applications.enc.yaml (SOPS).
+    email: ""
+    password: ""

@@ -5,6 +5,10 @@ kind: Application
 metadata:
   name: fairagro-advanced-middleware-sql-to-arc
   namespace: fairagro-m42-applications
+  {{- with include "fairagro-m42-applications.notificationAnnotations" . }}
+  annotations:
+    {{- . | nindent 4 }}
+  {{- end }}
 spec:
   project: fairagro-m42
   sources:

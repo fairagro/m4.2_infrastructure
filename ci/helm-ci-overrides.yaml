@@ -1,5 +1,15 @@
 # CI-only values for `helm template` without SOPS decrypt.
 # Never use as a real cluster overlay.
+
+# fairagro-m42-applications: stub notification secrets (fizz enables email + Rocket.Chat).
+notifications:
+  email:
+    smtp:
+      password: ci
+  rocketchat:
+    email: ci@example.invalid
+    password: ci
+
 fairagro-advanced-middleware-api-chart:
   rabbitmq:
     auth:

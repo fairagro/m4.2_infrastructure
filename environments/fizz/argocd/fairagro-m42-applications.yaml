@@ -2,6 +2,10 @@
 # (or `argocd app create --upsert -f` / `kubectl apply -f`). No Root App —
 # re-apply only if this file changes.
 # targetRevision: main — every push to main auto-deploys when sync is automated.
+#
+# Notifications (#43): children subscribe via chart values (not this wrapper).
+# SMTP password: environments/fizz/values/fairagro-m42-applications.enc.yaml
+# (SOPS valueFile below). Re-apply wrapper when valueFiles / revision change.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -16,6 +20,7 @@ spec:
       helm:
         valueFiles:
           - $values/environments/fizz/values/fairagro-m42-applications.yaml
+          - $values/environments/fizz/values/fairagro-m42-applications.enc.yaml
     - repoURL: https://github.com/fairagro/m4.2_infrastructure.git
       targetRevision: main
       ref: values

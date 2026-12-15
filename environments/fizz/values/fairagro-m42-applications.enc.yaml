@@ -2,8 +2,8 @@
 #ENC[AES256_GCM,data:2wSs3jix+OE1HWl49uZk0KZczkFrSWYcbCaU4jUtZXx2Nf1wjmPOWH5/zDvuu8CF6ufrGcJCsHnrjQ==,iv:0LZsYdL/bJtuPVwg9J3gcb4Oi6tuoK61Phx2YbjE+N4=,tag:nH87DWFTE6SZo3rn2QpVdg==,type:comment]
 notifications:
     rocketchat:
-        email: ENC[AES256_GCM,data:denfnj8/49P+cw==,iv:opHSZFVV6TFPtdQoM7LfOEzTRPc+/YDAdgh3P/yM7xs=,tag:D+JwJMOXL4f1Sq1KH8lvLQ==,type:str]
-        password: ENC[AES256_GCM,data:z0Mf5VRQo6Hj2g==,iv:lu3hiCvocbMvbKkHh0utfvvAPN4xAcF3Riw/URie7gs=,tag:HKc4inSIgDIpEb/r0/7bbg==,type:str]
+        email: ENC[AES256_GCM,data:nXkAaErKKNBpeXp6hHe/7PjsOPk7DKNYFruhOiTJPFY5,iv:3zZkB4yDn6ZhfLn/TW2doJTWRVnBhvpYLUDEgUIZdzM=,tag:lZsHsDcQkFAV8Vk/KgiilA==,type:str]
+        password: ENC[AES256_GCM,data:5c75x3eCVrf5TMOi,iv:d/N2/nenYaKqzNcO80QtxwU447nPNzqB/ukCU7IcVTU=,tag:RWd6tQ+uT7A+cjySLWDxJw==,type:str]
     email:
         smtp:
             password: ENC[AES256_GCM,data:GsN8P7mpYuPkHcL4W5LtXWG5Bzh7Kw/p0a2bLN3h8ABfrG3KllZYSaGp4NJ8VBKg,iv:cabFB2RIIWy/xJexR9Rj1IfCG2yI04SAVBH5xM7bMnc=,tag:OmccGFVfRuAOqXfIH+Hjqw==,type:str]
@@ -22,8 +22,8 @@ sops:
             cm9GLzJQb2tlZWVJM1FtcE5RdCtVWlUKcclW/EtBlTf4ks9SqTRhKSmAb3M31+CL
             e+659UmyJhNcw0t0vnJK6oeQKT/Int4d5hMmG4jxOvyZXw2JZqAdMw==
             -----END AGE ENCRYPTED FILE-----
-    lastmodified: "2026-12-15T14:57:08Z"
-    mac: ENC[AES256_GCM,data:5moSXwJubL0WBpH4f8I3aPgxxbODW586B8BlJCx/o9nl+7wLysvME/fE/6Nnm+ViZ3gXHdhIXRXPJyiV/dUoOaOdE+H1CswqPWNhFg8FAQUdbbBaoxmfo10U3tir8KjSLzQVGgiBGXlYkNU02etJ1K/GXHiE1QL08cQ1hrMgtyc=,iv:Vl9383wXchNo3a6ags7FWN8DX6zX6lY+8ZhjFd8+tD8=,tag:gssckGbkg5tmefl1Q1qizA==,type:str]
+    lastmodified: "2026-12-15T15:35:13Z"
+    mac: ENC[AES256_GCM,data:Sr2nDCfG+Owirhxw7UXuoI+g8Q2SRpZXKlBbZ/dNarir7zXVWUbU2tvMfYZATR/7NXcYXQEudvN6e7nHe/L7KQs/PQjCbQPWgpe1Pp+/aaqHEFHNEbSG0rfCGsr7TmHA/ZF28hB2EBlDAdtVF0x8yrAZI5i2Y6DSzWIgdFwu2Ls=,iv:xPGRaS7wKb0JlWRef2pAW2o1N969QnUQd+fqm3kkhIk=,tag:SW/9Q4KLCg+TxStqmm9hIQ==,type:str]
     pgp:
         - created_at: "2026-12-15T14:57:08Z"
           enc: |-

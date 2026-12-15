@@ -80,8 +80,11 @@ wrapper only when its manifest or valueFiles change (e.g. first enable of the SO
 
 ## Post-rollout checklist
 
-1. SOPS SMTP password and Rocket.Chat username/password are real (not `REPLACE_ME`).
-2. Wrapper includes the `fairagro-m42-applications.enc.yaml` valueFile (re-apply once if needed).
+1. SOPS SMTP password and Rocket.Chat username/password are real (not `REPLACE_ME`). Keep
+   `notifications.rocketchat.enabled: false` until RC credentials are set — otherwise helm fails at render.
+2. **Re-apply** the Path-A wrapper so live `valueFiles` include `fairagro-m42-applications.enc.yaml` (Git merge alone
+   does not update the Application CR). Without that file, `email.enabled: true` fails with
+   `notifications.email.smtp.password is required` (plaintext values only).
 3. Children synced; CM/Secret present; child Applications carry email (+ RC when enabled) subscribe annotations.
 4. Optional: from a fizz workload, confirm egress to `www623.your-server.de:587` and `all-chat.nfdi.de:443`.
 5. Trigger a controlled child sync failure or use Argo Notifications test tooling; confirm mail and a RC channel post.

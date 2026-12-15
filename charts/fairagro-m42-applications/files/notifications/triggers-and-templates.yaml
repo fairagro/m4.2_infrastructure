@@ -20,6 +20,10 @@ template.app-sync-failed: |
   message: |
     Sync of application {{.app.metadata.namespace}}/{{.app.metadata.name}} failed.
     {{if .app.status.operationState}}{{.app.status.operationState.message}}{{end}}
+    Revision: {{.app.status.sync.revision}}
+    Images:
+    {{range .app.status.summary.images}}- {{.}}
+    {{end}}
     Details: {{.context.argocdUrl}}/applications/{{.app.metadata.namespace}}/{{.app.metadata.name}}?operation=true
   email:
     subject: Failed to sync application {{.app.metadata.namespace}}/{{.app.metadata.name}}
@@ -31,12 +35,18 @@ template.app-sync-failed: |
         "color": "#E96D76",
         "fields": [
           {"title": "Sync Status", "value": "{{.app.status.sync.status}}", "short": true},
-          {"title": "Health", "value": "{{.app.status.health.status}}", "short": true}
+          {"title": "Health", "value": "{{.app.status.health.status}}", "short": true},
+          {"title": "Revision", "value": "{{.app.status.sync.revision}}", "short": false},
+          {"title": "Images", "value": "{{range $i, $img := .app.status.summary.images}}{{if $i}}, {{end}}{{$img}}{{end}}", "short": false}
         ]
       }]
 template.app-health-degraded: |
   message: |
     Application {{.app.metadata.namespace}}/{{.app.metadata.name}} is degraded.
+    Revision: {{.app.status.sync.revision}}
+    Images:
+    {{range .app.status.summary.images}}- {{.}}
+    {{end}}
     Details: {{.context.argocdUrl}}/applications/{{.app.metadata.namespace}}/{{.app.metadata.name}}
   email:
     subject: Application {{.app.metadata.namespace}}/{{.app.metadata.name}} has degraded
@@ -48,12 +58,18 @@ template.app-health-degraded: |
         "color": "#f4c030",
         "fields": [
           {"title": "Health Status", "value": "{{.app.status.health.status}}", "short": true},
-          {"title": "Sync Status", "value": "{{.app.status.sync.status}}", "short": true}
+          {"title": "Sync Status", "value": "{{.app.status.sync.status}}", "short": true},
+          {"title": "Revision", "value": "{{.app.status.sync.revision}}", "short": false},
+          {"title": "Images", "value": "{{range $i, $img := .app.status.summary.images}}{{if $i}}, {{end}}{{$img}}{{end}}", "short": false}
         ]
       }]
 template.app-sync-succeeded: |
   message: |
     Application {{.app.metadata.namespace}}/{{.app.metadata.name}} synced successfully.
+    Revision: {{.app.status.sync.revision}}
+    Images:
+    {{range .app.status.summary.images}}- {{.}}
+    {{end}}
     Details: {{.context.argocdUrl}}/applications/{{.app.metadata.namespace}}/{{.app.metadata.name}}?operation=true
   email:
     subject: Application {{.app.metadata.namespace}}/{{.app.metadata.name}} synced successfully
@@ -65,6 +81,8 @@ template.app-sync-succeeded: |
         "color": "#18be52",
         "fields": [
           {"title": "Sync Status", "value": "{{.app.status.sync.status}}", "short": true},
-          {"title": "Health", "value": "{{.app.status.health.status}}", "short": true}
+          {"title": "Health", "value": "{{.app.status.health.status}}", "short": true},
+          {"title": "Revision", "value": "{{.app.status.sync.revision}}", "short": false},
+          {"title": "Images", "value": "{{range $i, $img := .app.status.summary.images}}{{if $i}}, {{end}}{{$img}}{{end}}", "short": false}
         ]
       }]

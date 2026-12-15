@@ -4,6 +4,7 @@
 {{- if and (not $email) (not $rc) }}
 {{- fail "notifications.enabled requires notifications.email.enabled and/or notifications.rocketchat.enabled" }}
 {{- end }}
+{{- $argocdUrl := .Values.notifications.argocdUrl | required "notifications.argocdUrl is required when notifications.enabled" }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -13,6 +14,10 @@ metadata:
     app.kubernetes.io/part-of: fairagro-m42-applications
     app.kubernetes.io/component: argocd-notifications
 data:
+  # Self-service on fizz evaluates triggers+services in the project namespace (not cluster
+  # triggers + project services). Ship the catalog triggers/templates here next to services.
+  context: |
+    argocdUrl: {{ $argocdUrl | quote }}
   {{- if $email }}
   service.email: |
     host: {{ .Values.notifications.email.smtp.host | quote }}
@@ -27,4 +32,5 @@ data:
     password: $rocketchat-password
     serverUrl: {{ .Values.notifications.rocketchat.serverUrl | quote }}
   {{- end }}
+{{ .Files.Get "files/notifications/triggers-and-templates.yaml" | indent 2 }}
 {{- end }}

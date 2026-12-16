@@ -27,6 +27,14 @@ project CM lacked triggers (“trigger is not configured”). Workaround: ship t
 project CM next to services (see `charts/fairagro-m42-applications/files/notifications/`). Platform docs / misc should
 document this until a true merge exists.
 
+### Template body (environment only; no version numbers)
+
+Messages and subjects are prefixed with **`notifications.environment`** from values (MVP: `fizz (test)`; later
+`draven (prod)`), via notification `context.environment`. Successful syncs say that **a new version was deployed** —
+without Git revision or image tags. Argo does not reliably expose the product release tag or the currently intended
+image tag in notification context (multi-source `sync.revision` is empty/SHAs; `summary.images` can lag or list stale
+Job tags). Failed / degraded alerts keep status text and the Argo UI link only.
+
 ## Email: sender vs recipients
 
 | Role                        | Address                                 | Where                             |
@@ -79,6 +87,7 @@ Unauthorized after correct credentials, email still works; Incoming Webhook woul
 ## Enable / disable / change recipients or channel
 
 - Master toggle: `notifications.enabled` in `environments/fizz/values/fairagro-m42-applications.yaml`
+- Environment label in subjects/body: `notifications.environment` (required when enabled; MVP `fizz (test)`)
 - Argo UI base URL: `notifications.argocdUrl` (required when enabled)
 - Email: `notifications.email.enabled` / `recipients` (same file)
 - Rocket.Chat: `notifications.rocketchat.enabled` / `channel` (same file)

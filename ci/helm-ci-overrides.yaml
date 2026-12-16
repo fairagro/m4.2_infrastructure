@@ -3,6 +3,7 @@
 
 # fairagro-m42-applications: stub notification secrets (fizz enables email + Rocket.Chat).
 notifications:
+  environment: ci (test)
   argocdUrl: https://argocd.example.invalid
   email:
     smtp:

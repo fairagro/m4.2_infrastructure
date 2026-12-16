@@ -18,71 +18,55 @@ trigger.on-sync-succeeded: |
     when: app.status.operationState != nil and app.status.operationState.phase in ['Succeeded']
 template.app-sync-failed: |
   message: |
-    Sync of application {{.app.metadata.namespace}}/{{.app.metadata.name}} failed.
+    [{{.context.environment}}] Sync of application {{.app.metadata.namespace}}/{{.app.metadata.name}} failed.
     {{if .app.status.operationState}}{{.app.status.operationState.message}}{{end}}
-    Revision: {{.app.status.sync.revision}}
-    Images:
-    {{range .app.status.summary.images}}- {{.}}
-    {{end}}
     Details: {{.context.argocdUrl}}/applications/{{.app.metadata.namespace}}/{{.app.metadata.name}}?operation=true
   email:
-    subject: Failed to sync application {{.app.metadata.namespace}}/{{.app.metadata.name}}
+    subject: "[{{.context.environment}}] Failed to sync {{.app.metadata.namespace}}/{{.app.metadata.name}}"
   rocketchat:
     attachments: |
       [{
-        "title": "{{.app.metadata.namespace}}/{{.app.metadata.name}}",
+        "title": "[{{.context.environment}}] {{.app.metadata.namespace}}/{{.app.metadata.name}}",
         "title_link": "{{.context.argocdUrl}}/applications/{{.app.metadata.namespace}}/{{.app.metadata.name}}",
         "color": "#E96D76",
         "fields": [
+          {"title": "Environment", "value": "{{.context.environment}}", "short": true},
           {"title": "Sync Status", "value": "{{.app.status.sync.status}}", "short": true},
-          {"title": "Health", "value": "{{.app.status.health.status}}", "short": true},
-          {"title": "Revision", "value": "{{.app.status.sync.revision}}", "short": false},
-          {"title": "Images", "value": "{{range $i, $img := .app.status.summary.images}}{{if $i}}, {{end}}{{$img}}{{end}}", "short": false}
+          {"title": "Health", "value": "{{.app.status.health.status}}", "short": true}
         ]
       }]
 template.app-health-degraded: |
   message: |
-    Application {{.app.metadata.namespace}}/{{.app.metadata.name}} is degraded.
-    Revision: {{.app.status.sync.revision}}
-    Images:
-    {{range .app.status.summary.images}}- {{.}}
-    {{end}}
+    [{{.context.environment}}] Application {{.app.metadata.namespace}}/{{.app.metadata.name}} is degraded.
     Details: {{.context.argocdUrl}}/applications/{{.app.metadata.namespace}}/{{.app.metadata.name}}
   email:
-    subject: Application {{.app.metadata.namespace}}/{{.app.metadata.name}} has degraded
+    subject: "[{{.context.environment}}] {{.app.metadata.namespace}}/{{.app.metadata.name}} has degraded"
   rocketchat:
     attachments: |
       [{
-        "title": "{{.app.metadata.namespace}}/{{.app.metadata.name}}",
+        "title": "[{{.context.environment}}] {{.app.metadata.namespace}}/{{.app.metadata.name}}",
         "title_link": "{{.context.argocdUrl}}/applications/{{.app.metadata.namespace}}/{{.app.metadata.name}}",
         "color": "#f4c030",
         "fields": [
+          {"title": "Environment", "value": "{{.context.environment}}", "short": true},
           {"title": "Health Status", "value": "{{.app.status.health.status}}", "short": true},
-          {"title": "Sync Status", "value": "{{.app.status.sync.status}}", "short": true},
-          {"title": "Revision", "value": "{{.app.status.sync.revision}}", "short": false},
-          {"title": "Images", "value": "{{range $i, $img := .app.status.summary.images}}{{if $i}}, {{end}}{{$img}}{{end}}", "short": false}
+          {"title": "Sync Status", "value": "{{.app.status.sync.status}}", "short": true}
         ]
       }]
 template.app-sync-succeeded: |
   message: |
-    Application {{.app.metadata.namespace}}/{{.app.metadata.name}} synced successfully.
-    Revision: {{.app.status.sync.revision}}
-    Images:
-    {{range .app.status.summary.images}}- {{.}}
-    {{end}}
+    [{{.context.environment}}] A new version of {{.app.metadata.namespace}}/{{.app.metadata.name}} was deployed.
     Details: {{.context.argocdUrl}}/applications/{{.app.metadata.namespace}}/{{.app.metadata.name}}?operation=true
   email:
-    subject: Application {{.app.metadata.namespace}}/{{.app.metadata.name}} synced successfully
+    subject: "[{{.context.environment}}] New version deployed: {{.app.metadata.namespace}}/{{.app.metadata.name}}"
   rocketchat:
     attachments: |
       [{
-        "title": "{{.app.metadata.namespace}}/{{.app.metadata.name}}",
+        "title": "[{{.context.environment}}] {{.app.metadata.namespace}}/{{.app.metadata.name}}",
         "title_link": "{{.context.argocdUrl}}/applications/{{.app.metadata.namespace}}/{{.app.metadata.name}}",
         "color": "#18be52",
         "fields": [
-          {"title": "Sync Status", "value": "{{.app.status.sync.status}}", "short": true},
-          {"title": "Health", "value": "{{.app.status.health.status}}", "short": true},
-          {"title": "Revision", "value": "{{.app.status.sync.revision}}", "short": false},
-          {"title": "Images", "value": "{{range $i, $img := .app.status.summary.images}}{{if $i}}, {{end}}{{$img}}{{end}}", "short": false}
+          {"title": "Environment", "value": "{{.context.environment}}", "short": true},
+          {"title": "Status", "value": "A new version was deployed", "short": false}
         ]
       }]

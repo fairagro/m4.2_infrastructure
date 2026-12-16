@@ -21,7 +21,8 @@ supplied via Git values / SOPS (password not plaintext). Because fizz self-servi
 project services for send, the project ConfigMap SHALL also include `context` (with `notifications.argocdUrl` and
 `notifications.environment`, e.g. `fizz (test)`) and the catalog `trigger.*` / `template.*` for `on-sync-failed`,
 `on-health-degraded`, and `on-sync-succeeded`. Templates SHALL surface that environment label in subjects and message
-bodies. When notifications are disabled in fizz values, those objects SHALL NOT be required to exist.
+bodies. Successful-sync templates SHALL NOT include Git revision or container image tags; they SHALL state that a new
+version was deployed. When notifications are disabled in fizz values, those objects SHALL NOT be required to exist.
 
 #### Scenario: Enabled fizz overlay renders notifications CM and Secret names
 

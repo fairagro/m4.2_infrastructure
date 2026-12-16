@@ -27,14 +27,13 @@ project CM lacked triggers (“trigger is not configured”). Workaround: ship t
 project CM next to services (see `charts/fairagro-m42-applications/files/notifications/`). Platform docs / misc should
 document this until a true merge exists.
 
-### Template body (environment + images, no Git revision)
+### Template body (environment only; no version numbers)
 
 Messages and subjects are prefixed with **`notifications.environment`** from values (MVP: `fizz (test)`; later
-`draven (prod)`), via notification `context.environment`. They also list **Images** from `app.status.summary.images`
-(container image refs including tags, e.g. `zalf/…:2.1.0`). There is **no Revision line**: multi-source apps leave
-`sync.revision` empty, and resolved Git SHAs are not the product release tag / “main branch” signal operators want.
-Note: Argo’s image summary can lag or still list older tags when completed Jobs (or other live objects) still reference
-them even after the CronJob/Deployment moved on.
+`draven (prod)`), via notification `context.environment`. Successful syncs say that **a new version was deployed** —
+without Git revision or image tags. Argo does not reliably expose the product release tag or the currently intended
+image tag in notification context (multi-source `sync.revision` is empty/SHAs; `summary.images` can lag or list stale
+Job tags). Failed / degraded alerts keep status text and the Argo UI link only.
 
 ## Email: sender vs recipients
 

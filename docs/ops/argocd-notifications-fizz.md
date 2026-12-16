@@ -27,6 +27,13 @@ project CM lacked triggers (“trigger is not configured”). Workaround: ship t
 project CM next to services (see `charts/fairagro-m42-applications/files/notifications/`). Platform docs / misc should
 document this until a true merge exists.
 
+### Template body (images, no Git revision)
+
+Messages list **Images** from `app.status.summary.images` (container image refs including tags, e.g. `zalf/…:2.1.0`).
+There is **no Revision line**: multi-source apps leave `sync.revision` empty, and resolved Git SHAs are not the product
+release tag / “main branch” signal operators want. Note: Argo’s image summary can lag or still list older tags when
+completed Jobs (or other live objects) still reference them even after the CronJob/Deployment moved on.
+
 ## Email: sender vs recipients
 
 | Role                        | Address                                 | Where                             |

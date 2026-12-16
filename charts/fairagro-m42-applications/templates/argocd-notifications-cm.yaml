@@ -5,6 +5,7 @@
 {{- fail "notifications.enabled requires notifications.email.enabled and/or notifications.rocketchat.enabled" }}
 {{- end }}
 {{- $argocdUrl := .Values.notifications.argocdUrl | required "notifications.argocdUrl is required when notifications.enabled" }}
+{{- $environment := .Values.notifications.environment | required "notifications.environment is required when notifications.enabled" }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -18,6 +19,7 @@ data:
   # triggers + project services). Ship the catalog triggers/templates here next to services.
   context: |
     argocdUrl: {{ $argocdUrl | quote }}
+    environment: {{ $environment | quote }}
   {{- if $email }}
   service.email: |
     host: {{ .Values.notifications.email.smtp.host | quote }}

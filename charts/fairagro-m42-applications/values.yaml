@@ -16,6 +16,8 @@ cluster_name: ~
 # Master notifications.enabled owns CM/Secret; email.enabled / rocketchat.enabled select channels.
 notifications:
   enabled: false
+  # Human-readable env for notification text (required when enabled), e.g. "fizz (test)" / "draven (prod)".
+  environment: ""
   # UI links in notification templates (required when enabled), e.g. https://argocd.fizz.dataservice.zalf.de
   argocdUrl: ""
   email:

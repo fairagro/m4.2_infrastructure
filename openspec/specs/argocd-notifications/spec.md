@@ -18,9 +18,10 @@ SHALL be true. When email is enabled, the ConfigMap SHALL configure Argo CD Noti
 technical mailbox `deployment-notifications@fairagro.net` (`www623.your-server.de`, port `587` unless values override).
 SMTP credentials and nested email values (`notifications.email.smtp`, `notifications.email.recipients`) SHALL be
 supplied via Git values / SOPS (password not plaintext). Because fizz self-service does not merge cluster triggers with
-project services for send, the project ConfigMap SHALL also include `context` (with `notifications.argocdUrl`) and the
-catalog `trigger.*` / `template.*` for `on-sync-failed`, `on-health-degraded`, and `on-sync-succeeded`. When
-notifications are disabled in fizz values, those objects SHALL NOT be required to exist.
+project services for send, the project ConfigMap SHALL also include `context` (with `notifications.argocdUrl` and
+`notifications.environment`, e.g. `fizz (test)`) and the catalog `trigger.*` / `template.*` for `on-sync-failed`,
+`on-health-degraded`, and `on-sync-succeeded`. Templates SHALL surface that environment label in subjects and message
+bodies. When notifications are disabled in fizz values, those objects SHALL NOT be required to exist.
 
 #### Scenario: Enabled fizz overlay renders notifications CM and Secret names
 

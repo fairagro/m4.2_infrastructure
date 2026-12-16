@@ -27,6 +27,11 @@ fairagro-advanced-middleware-harvester-chart:
       enabled: true
     bonares:
       enabled: true
+      inspire:
+        # Only published records: ZALF says "has a DOI" (10.4228) means published.
+        # Workaround for the prod CSW; remove once it hides unpublished records
+        # (fairagro/m4.2_middleware_harvester#675).
+        query: csw:AnyText like '%10.4228%'
     thunen_atlas:
       enabled: true
     edal:
